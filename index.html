@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#eef1ef">
+<title>聊城一中 · 老校区｜校园漫游</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="world" aria-label="聊城一中老校区三维校园与三栋教学楼室内模型，可拖动旋转，双击地面进入步行" tabindex="0"></canvas>
+<div class="shadeUI"></div>
+<div id="labels"></div>
+<header>
+ <div class="identity">
+  <svg class="seal" viewBox="0 0 64 63" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path fill="currentColor" stroke-width="1.25" d="M32 5.5C29 14 21 18 9 18l-3-2q2 5 11 6h30q9-1 11-6l-3 2C43 18 35 14 32 5.5Z"/>
+    <path d="M32 3v5M10 24q21 4 44 0M16 25v8m6-7v7m5-7v7m10-7v7m5-7v7m6-8v8" />
+    <path fill="currentColor" stroke-width="1.25" d="M13 32.5h38c1 3 6 5 11 4q-2 4-10 4H12Q4 40.5 2 36.5q8 1 11-4Z"/>
+    <path d="M7 43h50m-45 0v11m6-11v11m5-11v11m18-11v11m5-11v11m6-11v11M6 55h17m18 0h17M2 59h18m24 0h18"/>
+  </svg>
+  <div><h1>聊城一中<span>老校区</span></h1><div class="en">LIAOCHENG NO.1 HIGH SCHOOL</div></div>
+ </div>
+ <div id="walkTools" class="pill" role="group" aria-label="步行视角" hidden>
+  <button id="perspective" aria-pressed="false" title="切换第一、第三人称（V）"></button>
+  <button id="mouseLook" aria-pressed="false" title="切换鼠标锁定与拖动转向（F）"></button>
+ </div>
+ <div class="tools">
+  <button class="pill" id="mood" title="切换晴日、夕照和白模（M）" data-i="sun"><span>晴日</span></button>
+  <button class="round" id="pins" title="显示或隐藏地标（L）" aria-pressed="true" data-i="pin"></button>
+  <button class="round" id="trees" title="切换枝叶（T）" aria-pressed="false" data-i="tree"></button>
+  <button class="round" id="shot" title="保存当前画面（P）" data-i="camera"></button>
+  <button class="round" id="expand" title="全屏" data-i="expand"></button>
+  <button class="round" id="help" title="操作说明与复原依据" data-i="help"></button>
+ </div>
+</header>
+<aside id="viewtools">
+ <button id="north" title="朝北" aria-label="朝北">
+  <svg viewBox="0 0 64 64" width="64" height="64">
+   <circle cx="32" cy="32" r="30" fill="#fff" fill-opacity=".82"/>
+   <g id="needle"><circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" stroke-opacity=".52" stroke-width="2.5" stroke-dasharray="1 5.807"/>
+    <circle cx="32" cy="8" r="7.6" fill="#fafbf9"/>
+    <text x="32" y="12.5" font-family="Arial" font-weight="bold" font-size="11" fill="#264941" text-anchor="middle">N</text>
+    <path d="M32 16L24.5 36L32 33L39.5 36Z" fill="#326b5d"/>
+    <path d="M32 49L24.5 36L32 33L39.5 36Z" fill="#b8c7c2"/>
+   </g>
+  </svg>
+ </button>
+ <div class="pill stack"><button id="plus" data-i="plus" title="放大"></button><button id="minus" data-i="minus" title="缩小"></button></div>
+ <button class="round" data-i="home" id="home" title="回到全校鸟瞰（H）"></button>
+</aside>
+<div class="lower">
+ <button id="places" class="pill" aria-expanded="false" title="地点导航"><i data-i="map"></i><span id="placeName">地点导航</span><i data-i="up"></i></button>
+ <div id="edition"><b></b> 校园复原 <span>/</span> 07</div>
+</div>
+<div class="controls">
+ <div class="pill dock">
+  <button data-mode="orbit" data-i="orbit" aria-pressed="true" title="鸟瞰（1）">鸟瞰</button>
+  <button data-mode="walk" data-i="walk" title="步行（2）">步行</button>
+  <button data-mode="fly" data-i="fly" title="飞行（3）">飞行</button>
+  <span class="rule"></span>
+  <button data-mode="tour" data-i="play" title="沿主路自动导览（4）">导览</button>
+ </div>
+ <div id="hint"></div>
+</div>
+<div class="pill" id="tourBar" hidden>
+ <button id="pause" data-i="pause" title="暂停或继续"></button>
+ <div><div id="tourText"></div><input id="progress" type="range" min="0" max="1000" value="0" aria-label="自动导览进度"></div>
+ <button id="stop" data-i="close" title="结束导览"></button>
+</div>
+<div id="radar" hidden>
+ <canvas id="map" width="520" height="424" title="点击平面图换位置"></canvas>
+ <button id="minimap" title="收起小地图" data-i="close"></button>
+</div>
+<div id="stick" hidden><div></div></div>
+<div id="vertical" class="pill stack" hidden><button id="rise" data-i="up" title="上升"></button><button id="fall" data-i="down" title="下降"></button></div>
+<button class="pill" id="entry" hidden><span id="entryName">走进教学楼</span> <i data-i="go"></i></button>
+<aside id="inside" hidden aria-label="教学楼分层漫游">
+ <div><b id="roomName">筑梦楼</b><button id="exitBuilding" title="回到本楼门外">回到室外</button></div>
+ <div class="levels" aria-label="换楼层">
+  <button data-floor="0">1F</button><button data-floor="1">2F</button>
+  <button data-floor="2">3F</button><button data-floor="3">4F</button>
+  <button id="kit" aria-pressed="false">陈设示意 · 关</button>
+ </div>
+ <small id="roomSource"></small>
+ <details id="floorPlan" hidden>
+  <summary><strong id="planFloor">本层平面</strong> <span id="planSummary">点击教室或走廊到达</span><span id="planStatus" role="status"></span></summary>
+  <canvas id="wingMap" aria-label="当前楼层示意图，金色圆点表示你的位置与朝向"></canvas>
+ </details>
+</aside>
+<section id="directory" class="panel" hidden>
+ <div class="head"><h2>地点导航</h2><button class="x" data-i="close" title="关闭"></button></div>
+ <div class="pick"><button id="onFoot" aria-pressed="true">步行地点</button><button id="onFilm" aria-pressed="false">视频机位</button></div>
+ <div id="placeList" class="locations">
+  <div id="cornerLinks">
+   <div class="group">栋梁大道 · 转角门厅</div>
+   <button data-approach="entries"><b>01</b>连廊北侧看两座门厅<i data-i="go"></i></button>
+   <button data-approach="chase"><b>02</b>追梦楼西北角<i data-i="go"></i></button>
+   <button data-approach="yuan"><b>03</b>圆梦楼东北角<i data-i="go"></i></button>
+  </div>
+  <div data-building="zhuimeng" class="roomLinks">
+   <div class="group">追梦楼 · 高二</div>
+   <button data-room="chaseinside"><b>1F</b>西北门厅<i data-i="go"></i></button>
+   <button data-room="chasecorridor"><b>1F</b>南廊望向东端<i data-i="go"></i></button>
+   <button data-room="chaseclass"><b>2F</b>教室 · 陈设示意<i data-i="go"></i></button>
+  </div>
+  <div data-building="yuanmeng" class="roomLinks">
+   <div class="group">圆梦楼 · 高三</div>
+   <button data-room="yuaninside"><b>1F</b>东北门厅<i data-i="go"></i></button>
+   <button data-room="yuannorth"><b>1F</b>北翼 · 天井旁的走廊<i data-i="go"></i></button>
+   <button data-room="yuansouth"><b>2F</b>南翼 · 外廊<i data-i="go"></i></button>
+   <button data-room="yuancourt"><b>3F</b>东侧俯瞰天井<i data-i="go"></i></button>
+   <button data-room="yuanclass"><b>3F</b>南翼教室 · 陈设示意<i data-i="go"></i></button>
+  </div>
+  <div id="rooms" data-building="zhumeng" class="roomLinks">
+   <div class="group">筑梦楼 · 室内复原</div>
+   <button data-room="east"><b>东</b>东门外<i data-i="go"></i></button>
+   <button data-room="corridor"><b>1F</b>东西长廊<i data-i="go"></i></button>
+   <button data-room="lobby"><b>1F</b>南门厅<i data-i="go"></i></button>
+   <button data-room="stairs"><b>1F</b>折返楼梯<i data-i="go"></i></button>
+   <button data-room="classroom"><b>3F</b>教室 · 陈设示意<i data-i="go"></i></button>
+   <button data-room="washroom"><b>3F</b>洗手间 · 陈设示意<i data-i="go"></i></button>
+  </div>
+ </div>
+ <div id="filmList" class="locations" hidden></div>
+</section>
+<section id="about" class="panel" hidden>
+ <div class="head"><h2>漫游指南</h2><button class="x" data-i="close" title="关闭"></button></div>
+ <div class="scroll">
+  <div class="spec"><b>双街老校区</b>　校园复原 · 07</div>
+  <p><b>鸟瞰</b>　拖动旋转，滚轮或双指缩放，右键或双指平移。双击地面进入步行，点地标直达对应视角。</p>
+  <p><b>步行视角</b>　按 V 或点上方的人称按钮，在第一人称与橘白猫跟随视角间切换。电脑初次点击画面启用鼠标转向，按 F 或点上方鼠标按钮切换锁定和拖动。按 Esc 释放鼠标后即可操作菜单。手机默认第一人称，左手摇杆移动，另一只手在画面上滑动转向。</p>
+  <p><b>步行与飞行</b>　拖动画面转向，用 WASD、方向键或屏幕摇杆移动。按 Shift 加速，飞行时 E 上升、Q 下降。小地图可点选位置。</p>
+  <p><b>导览</b>　自动从西门走到操场。可暂停、拖动进度条，或随时切换到步行。按 H 回到全景，L 切换地标，P 保存照片。</p>
+  <p><b>进教学楼</b>　从栋梁大道进入追梦楼西北角、圆梦楼东北角，或沿筑梦楼东门台阶向西直走。地点导航也能直达室内。点 1F 至 4F 换层，筑梦楼还可走楼梯。打开本层平面，点教室或走廊换位置。陈设示意可随时关闭。</p>
+  <p><b>视频机位</b>　在左下角地点导航里选择视频机位。时间是原片的近似位置。停车棚机位按冬季截图默认显示树枝。用右上角树形按钮或 T 键切换树冠。地面取景移动后恢复正常视角，航拍取景可拖动、缩放和双击落地。</p>
+  <p><b>光线与材质</b>　点右上角晴日或按 M，在晴日、夕照和白模之间切换。白模保留玻璃、树木与标牌等辨识线索。</p>
+  <h3>复原依据</h3>
+  <p>按 2025 年校方示意图确定主要楼名和层数，室外细节参考 2020、2021 年发布的视频及校方照片。比例、立面、树木与场线均为估算。筑梦楼三、四层的分区参考考场图。东门通长廊、两侧有教室来自校友回忆。匾额题字未确认，一、二层隔墙、楼梯形状、卫生间细节和家具均为推定。下方开关可查看尚待确认的主要部分。</p>
+  <p>追梦楼、圆梦楼参考两版老校区考场图和航拍，采用校友回忆的南廊北室。追梦楼每层中段开放五间。圆梦楼每层北翼两间、南翼四间。一层经西侧通道往返，东侧底层保留室外通道。门厅内部、通道、门位和家具为示意。卫生间和电梯只显示位置，楼梯及跨楼连廊暂未开放。楼内导引牌用于漫游。</p>
+  <button id="pending" aria-pressed="false"><span></span>标出待核部分<i></i></button>
+  <p class="small">包括北侧附楼、东翼大屋顶和配楼、园亭、南庭长廊、庭院通道和东侧停车棚。其余区域也未经过测绘。远处的楼影和林带仅用于衬景。</p>
+  <p class="small">东侧停车棚参考同学提供的《回忆聊城一中》2 分 02 秒截图。第 21 个机位对照画面，移动后恢复步行视角。第 22 个机位可直接进入棚下。拍摄方向、棚深、红墙范围及地界待核实。</p>
+  <div class="sources">
+   <a target="_blank" rel="noreferrer" href="https://lcsjyy.lcedu.cn/player/uploads/school/album/2022/1226/251/63a9540663561.jpg">大道双门厅 ↗</a>
+   <a target="_blank" rel="noreferrer" href="https://lcsjyy.lcedu.cn/player/data1/2025/6/6/10/5/d37ca29a26314d44a09af715eb475a08/f2072e1f67b6975b928ba7ca738a5ef9.png">追梦楼入口 ↗</a>
+   <a target="_blank" rel="noreferrer" href="https://lcsjyy.lcedu.cn/player/data1/2025/6/6/10/5/d37ca29a26314d44a09af715eb475a08/5d77beeb41b9885fa0a2a92891a6ca08.png">圆梦楼入口 ↗</a>
+   <a target="_blank" rel="noreferrer" href="https://www.bilibili.com/video/BV1FK41157hf/?t=30">回忆聊城一中 ↗</a>
+   <a target="_blank" rel="noreferrer" href="https://www.bilibili.com/video/BV1UK4y1H7Cj/?t=255">教学区航拍 ↗</a>
+   <a target="_blank" rel="noreferrer" href="https://lcsjyy.lcedu.cn/player/data1/2025/6/6/10/5/d37ca29a26314d44a09af715eb475a08/ea77da5c5b3377430252f6169c4fe467.png">高考平面图 ↗</a>
+   <a target="_blank" rel="noreferrer" href="https://lcsjyy.lcedu.cn/player/data1/2025/6/30/10/8/d37ca29a26314d44a09af715eb475a08/7a34ef32b55a9bcf8d8f61cae3cee193.png">校方平面示意图 ↗</a>
+   <a target="_blank" rel="noreferrer" href="https://lcsjyy.lcedu.cn/index.php?r=space/school/portal/content/view&amp;sid=0270c22d12484b819e0e9a02855040d1&amp;id=915744&amp;cid=512243">校园相册 ↗</a>
+   <a target="_blank" rel="noreferrer" href="https://www.bilibili.com/video/BV1XWHszbEAC/">运动会俯拍 ↗</a>
+   <a target="_blank" rel="noreferrer" href="https://lcsjyy.lcedu.cn/player/uploads/post/2024/05/16/1715823419578726.png">校门高位图 ↗</a>
+   <a target="_blank" rel="noreferrer" href="https://livingatlas.arcgis.com/wayback/">历史俯视影像 ↗</a>
+  </div>
+  <p class="small">边界参考 <a target="_blank" rel="noreferrer" href="https://www.openstreetmap.org/way/604218730">© OpenStreetMap contributors</a> · <a target="_blank" rel="noreferrer" href="https://www.openstreetmap.org/copyright">ODbL</a><br>俯视参照 <a target="_blank" rel="noreferrer" href="https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer">Esri World Imagery</a> · Esri, Vantor, Earthstar Geographics, and the GIS User Community.</p>
+ </div>
+</section>
+<div class="pill" id="toast" role="status" hidden></div>
+<div id="error" hidden>当前浏览器未能启动 WebGL。请用启用了硬件加速的新版 Chrome、Safari 或 Edge 打开。</div>
+<noscript>请在浏览器中启用 JavaScript 来打开三维校园。</noscript>
+<script src="vendor/three.min.js"></script>
+<script src="scene.js"></script>
+<script src="finish.js"></script>
+<script src="outdoor/foliage.js"></script>
+<script src="outdoor/landscape.js"></script>
+<script src="plan.js"></script>
+<script src="outdoor/campus.js"></script>
+<script src="outdoor/gardens.js"></script>
+<script src="outdoor/architecture.js"></script>
+<script src="outdoor/corner-entries.js"></script>
+<script src="indoor/south-corridors.js"></script>
+<script src="outdoor/west-letters.js"></script>
+<script src="outdoor/buildings.js"></script>
+<script src="outdoor/sports.js"></script>
+<script src="outdoor/parking.js"></script>
+<script src="outdoor/planting.js"></script>
+<script src="outdoor/details.js"></script>
+<script src="indoor/classroom.js"></script>
+<script src="indoor/wing-map.js"></script>
+<script src="indoor/wing-signs.js"></script>
+<script src="indoor/model.js"></script>
+<script src="outdoor/west-gate.js"></script>
+<script src="indoor/walk.js"></script>
+<script src="indoor/tour.js"></script>
+<script src="cat.js"></script>
+<script src="walk-view.js"></script>
+<script src="viewer.js"></script>
+</body>
+</html>
