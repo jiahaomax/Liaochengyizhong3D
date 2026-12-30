@@ -1,0 +1,14 @@
+name: Runner smoke test
+on:
+  push:
+    branches: [diagnostics/runner-smoke]
+
+permissions: {}
+
+jobs:
+  hello:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Print greeting
+        run: echo "Hello GitHub Actions"
