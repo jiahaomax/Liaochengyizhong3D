@@ -22,6 +22,8 @@ jobs:
           done
       - name: 校验导出文件与步行路线
         run: node --test tests/*.mjs
+      - name: 按 Pages 正式流程压缩、解码并打包双站文件
+        run: python3 -I tools/deploy/campus.py pack "$RUNNER_TEMP/campus" "$GITHUB_SHA" "$GITHUB_RUN_NUMBER"
       - name: 打包离线网页
         run: node build.mjs
       - name: 检查素材与署名

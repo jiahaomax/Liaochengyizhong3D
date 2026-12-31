@@ -47,7 +47,7 @@ const mats=new Map(),batches=new Map(),dummy=new T.Object3D(),tint=new T.Color()
 const seasons={crown:[],twigs:[]};
 const uncertainty=[],blocks=[],footprints=[],trunks=[],mapRoads=[];
 let provisional=false,showProxy=false;
-const proxyMeshes={zhumeng:[],zhuimeng:[],yuanmeng:[]};
+const proxyMeshes={westgate:[],zhumeng:[],zhuimeng:[],yuanmeng:[]};
 const proxyPosts={yuanmeng:new Set(),zhuimeng:new Set()};
 function retireProxy(id){
  for(const m of proxyMeshes[id])m.visible=false;
@@ -76,7 +76,16 @@ function batch(type,x,y,z,w,h,d,c,ang=0,cast=true,rot,kind=''){
  return instance
 }
 const box=(x,y,z,w,h,d,c=white,ang=0,cast=true)=>batch('box',x,y,z,w,h,d,c,ang,cast);
-const pad=(x,z,w,d,c,y=.03,a=0)=>box(x,y-.032,z,w,.064,d,c,a,false);
+// 复用场景铺装的顶面高度。略过细线和立面压条，免得猫踩过标线时起伏。
+const pavingSurfaces=[];
+function pavingSurface(x,z,w,d,y,a){
+ if(w<.4||d<.4||y<-.05||y>.09)return;
+ pavingSurfaces.push({x,z,u:w/2,v:d/2,y,co:Math.cos(a),si:Math.sin(a)})
+}
+function pad(x,z,w,d,c,y=.03,a=0){
+ pavingSurface(x,z,w,d,y,a);
+ return box(x,y-.032,z,w,.064,d,c,a,false)
+}
 const cyl=(x,y,z,r,h,c=white,radZ=r,ang=0)=>batch('cyl',x,y,z,r,h,radZ,c,ang);
 const disc=(x,y,z,r,h,c,rz=r,ang=0)=>batch('round',x,y,z,r,h,rz,c,ang,false);
 const ball=(x,y,z,r,c,h=r,d=r)=>batch('orb',x,y,z,r,h,d,c);
@@ -86,7 +95,9 @@ function beam(a,b,r,c=white,taper=false){
 }
 function strip(x,z,X,Z,w,h,y,c,cast=true){
  let dx=X-x,dz=Z-z;
- box((x+X)*.5,y,(z+Z)*.5,Math.hypot(dx,dz)+.015,h,w,c,Math.atan2(-dz,dx),cast)
+ const length=Math.hypot(dx,dz)+.015,angle=Math.atan2(-dz,dx);
+ pavingSurface((x+X)*.5,(z+Z)*.5,length,w,y+h/2,angle);
+ box((x+X)*.5,y,(z+Z)*.5,length,h,w,c,angle,cast)
 }
 function chain(pts,w,h,y,c,closed=false,cast=true){
  for(let i=0;i<pts.length-(closed?0:1);i++)strip(...pts[i],...pts[(i+1)%pts.length],w,h,y,c,cast)

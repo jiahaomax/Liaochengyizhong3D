@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import re
 import shutil
+import subprocess
 import sys
 import time
 from urllib.request import urlopen
@@ -35,23 +36,28 @@ def check_path(name):
 def pack(output, commit, run):
     output.mkdir()
     bundle = output / ("campus-" + commit + ".zip")
-    total = 0
+    for path in sorted(Path("web").rglob("*")):
+        if path.is_symlink():
+            raise ValueError("Symlinks are not published")
+        if path.is_dir():
+            continue
+        name = path.relative_to("web").as_posix()
+        check_path(name)
+        dest = output / name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, dest)
+
+    # Only the Actions runner needs Node. The existing mirror receives ordinary files.
+    subprocess.run(["node", Path(__file__).with_name("brotli.mjs"), output], check=True)
+    files = sorted(p for p in output.rglob("*") if p.is_file())
+    if sum(p.stat().st_size for p in files) > MAX_BYTES:
+        raise ValueError("Check the mirror storage limit before publishing")
     with ZipFile(bundle, "x", ZIP_DEFLATED) as archive:
-        for path in sorted(Path("web").rglob("*")):
-            if path.is_symlink():
-                raise ValueError("Symlinks are not published")
-            if path.is_dir():
-                continue
-            name = path.relative_to("web").as_posix()
+        for path in files:
+            name = path.relative_to(output).as_posix()
             check_path(name)
-            total += path.stat().st_size
-            if total > MAX_BYTES:
-                raise ValueError("Check the mirror storage limit before publishing")
-            dest = output / name
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(path, dest)
             # Keep identical content byte-for-byte reproducible on workflow retries.
-            archive.writestr(ZipInfo(name), dest.read_bytes(), compress_type=ZIP_DEFLATED)
+            archive.writestr(ZipInfo(name), path.read_bytes(), compress_type=ZIP_DEFLATED)
     meta = dict(commit=commit, run=int(run), sha256=hashlib.sha256(bundle.read_bytes()).hexdigest())
     validate(meta)
     (output / "version.json").write_text(json.dumps(meta) + "\n", encoding="utf-8")

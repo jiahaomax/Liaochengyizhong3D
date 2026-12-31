@@ -1,4 +1,4 @@
-/* 教学楼导入。仅支持本项目 Blender 导出的无压缩、单图元、顶点色 GLB。
+/* 校园 GLB 共用加载与校验。教学楼按构件实例装配，西门按节点及内嵌材质装配。
    网站按相对路径加载相同的文件，离线版由 build.mjs 注入二进制。 */
 const INDOOR_PACK=null;
 // 离线版直接解码到字节数组。旧版浏览器也只分配目标缓冲区，避免构造上百万项的普通数组。
@@ -181,25 +181,89 @@ function washroomFinish(part,key){
  `
 }
 
-async function loadBuilding(id){
+async function unpackModel(pack){
+ const bytes=decodeModelBuffer(pack.bin);
+ if(!pack.gzip)return bytes;
+ const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+ return new Response(stream).arrayBuffer()
+}
+
+// 同一批模型共用一个后台解码器，最后一个任务结束后释放 WebAssembly 内存。
+const decodePublishedModel=(()=>{
+ let worker,next=0,idle;
+ const jobs=new Map();
+ function close(reason){
+  clearTimeout(idle);
+  worker?.terminate();worker=null;
+  for(const job of jobs.values()){clearTimeout(job.timer);job.reject(reason)}
+  jobs.clear()
+ }
+ function launch(){
+  const current=new Worker('indoor/brotli.js',{type:'module'});
+  current.onmessage=({data:{key,buffer,error}})=>{
+   const job=jobs.get(key);
+   if(!job)return;
+   jobs.delete(key);clearTimeout(job.timer);
+   if(error)job.reject(Error(error));else job.resolve(buffer);
+   if(!jobs.size)idle=setTimeout(()=>close(),5000)
+  };
+  current.onerror=current.onmessageerror=()=>{
+   if(worker===current)close(Error('无法启动 Brotli 解码器'))
+  };
+  return current
+ }
+ return (input,data)=>new Promise((resolve,reject)=>{
+  clearTimeout(idle);
+  worker??=launch();
+  const key=++next,timer=setTimeout(()=>close(Error('Brotli 解码超时')),30000);
+  jobs.set(key,{resolve,reject,timer});
+  try{worker.postMessage({key,input,bytes:data.bytes,crc:data.brotli.crc},[input])}
+  catch(err){close(err)}
+ })
+})();
+
+async function loadModelData(id){
  const path='assets/'+id+'/',pack=INDOOR_PACK?.[id];
  async function read(file,json=false){
   const res=await fetch(path+file);
   if(!res.ok)throw Error(file+' '+res.status);
   return json?res.json():res.arrayBuffer()
  }
- let [data,buffer]=pack?[pack.meta,decodeModelBuffer(pack.bin)]:
-  await Promise.all([read('manifest.json',true),read(id+'.glb')]);
+ const data=pack?pack.meta:await read('manifest.json',true);
+ let buffer;
+ if(pack)buffer=await unpackModel(pack);
+ else{
+  // 只有发布目录的清单带 brotli。本机预览和旧版清单仍用原路径。
+  const br=data.brotli;
+  if(br&&typeof Worker==='function'&&typeof WebAssembly==='object'){
+   try{
+    if(br.file!==id+'.'+data.sha256.slice(0,16)+'.br.bin')throw Error('压缩文件名与版本不符');
+    const input=await read(br.file);
+    if(input.byteLength!==br.bytes)throw Error('压缩模型长度不符');
+    buffer=await decodePublishedModel(input,data);
+    if(buffer.byteLength!==data.bytes)throw Error('还原长度不符')
+   }catch(error){
+    console.warn(id+' 压缩资源不可用，改读原始 GLB',error);
+    buffer=null
+   }
+  }
+  if(!buffer)buffer=await read(id+'.glb')
+ }
  const view=new DataView(buffer),word=i=>view.getUint32(i,true);
  if(word(0)!==0x46546c67||word(4)!==2||data.schema!==1||word(8)!==buffer.byteLength||(data.id||'zhumeng')!==id)throw Error(id+' 资源版本不符');
- const nav=id==='zhumeng'?new BuildingWalk(data):new WingWalk(data);
  const bin=28+word(12),g=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,20,word(12))));
- const arrays={5121:Uint8Array,5123:Uint16Array,5125:Uint32Array,5126:Float32Array},widths={SCALAR:1,VEC3:3,VEC4:4};
+ const arrays={5121:Uint8Array,5123:Uint16Array,5125:Uint32Array,5126:Float32Array},widths={SCALAR:1,VEC2:2,VEC3:3,VEC4:4};
  function attr(index){
   const a=g.accessors[index],b=g.bufferViews[a.bufferView],Type=arrays[a.componentType],w=widths[a.type];
   if(!Type||!w||b.byteStride||a.sparse||b.buffer!==0)throw Error('不支持压缩或交错的顶点格式');
   return new T.BufferAttribute(new Type(buffer,bin+(b.byteOffset||0)+(a.byteOffset||0),w*a.count),w,!!a.normalized)
  }
+ return {data,buffer,g,bin,attr}
+}
+
+async function loadBuilding(id){
+ const {data,g,attr}=await loadModelData(id);
+ const nav=id==='zhumeng'?new BuildingWalk(data):new WingWalk(data);
  const group=new T.Group(),materials=new Map(),furniture=[],lights=[],doors=[];
  const [ox,,oz]=sitePlan[{zhumeng:'build',zhuimeng:'chase',yuanmeng:'yuanN'}[id]];
  group.name=data.name||'筑梦楼';group.position.set(ox,0,oz);

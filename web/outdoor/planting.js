@@ -97,9 +97,11 @@
   spread(x,z,w,d,Math.round(w*d*4),.14)
  }
  for(let i=0;i<15;i++){
-  let z=5.47+i*.98;
-  spread(-47.09,z,.79,1,14,.52,.43)
+  let z=6.02+i*.56;
+  spread(-48.97,z,.69,.56,14,.39,.34)
  }
+ const gateSeed=motifSeed(106);
+ for(let j=0;j<8;j++)spread(-48.6,-13.1+j*.54,.493,.51,10,.05,.18,gateSeed);
  // 花冠、花茎和叶片各自批量绘制，茎和花共用变换，避免单片花瓣悬空。
  function plantShape(name){
   const g=new T.BufferGeometry(),points=[],shades=[],triangles=[];

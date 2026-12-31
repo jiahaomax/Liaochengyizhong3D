@@ -1,0 +1,3 @@
+# 固定第三方原始字节，避免 Windows 导出时改变发布清单的摘要。
+web/vendor/* -text
+web/vendor/brotli/* -text

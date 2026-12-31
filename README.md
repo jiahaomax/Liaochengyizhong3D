@@ -46,14 +46,16 @@
 
 ## 打开校园
 
-用手机或电脑浏览器打开[国内站](http://39.106.255.92/)或 [GitHub Pages](https://xuehaiwang.github.io/Liaochengyizhong3D/)，即可从全校鸟瞰开始漫游。国内站使用 HTTP，浏览器仅允许 HTTPS 时请选择 GitHub Pages。
+用手机或电脑浏览器打开[国内站](http://39.106.255.92/)或 [GitHub Pages](https://xuehaiwang.github.io/Liaochengyizhong3D/)。国内站使用 HTTP，浏览器仅允许 HTTPS 时请选择 GitHub Pages。
 
 | 动图机位 | 走进校园 | 进入追梦楼 | 课后散步 |
 | --- | --- | --- | --- |
 | 国内站 | [西门](http://39.106.255.92/#gate) → [栋梁大道](http://39.106.255.92/#avenue) | [南廊](http://39.106.255.92/#chasecorridor) → [二层教室](http://39.106.255.92/#chaseclass) | [田径场](http://39.106.255.92/#aerial) → [双廊石池](http://39.106.255.92/#pool) |
 | GitHub Pages | [西门](https://xuehaiwang.github.io/Liaochengyizhong3D/#gate) → [栋梁大道](https://xuehaiwang.github.io/Liaochengyizhong3D/#avenue) | [南廊](https://xuehaiwang.github.io/Liaochengyizhong3D/#chasecorridor) → [二层教室](https://xuehaiwang.github.io/Liaochengyizhong3D/#chaseclass) | [田径场](https://xuehaiwang.github.io/Liaochengyizhong3D/#aerial) → [双廊石池](https://xuehaiwang.github.io/Liaochengyizhong3D/#pool) |
 
-可切换步行、鸟瞰和自由飞行。拖动看向四周，用 WASD、方向键或触屏摇杆移动。按 H 回全景，M 切换晴日、夕照和白模，T 切换树冠，P 保存画面。
+电脑和手机均从西门以第一人称开始步行。按 V 或点顶部的人称按钮切换橘白猫跟随视角。电脑用 WASD 移动，Shift 加速，按 3 飞行，按 2 返回步行。首次点击画面或进入飞行时锁定鼠标，按 F 切换锁定和拖动，Esc 释放鼠标。手机用摇杆移动、滑动转向。
+
+按 H 回全景，M 切换晴日、夕照和白模，T 切换树冠，P 保存画面。想从鸟瞰开始，可以在网址结尾加 `#overview`。详见[步行与视角](docs/tour.md#步行与视角)。
 
 ### 本地预览与发布
 
@@ -63,7 +65,9 @@
 node tools/preview.mjs
 ```
 
-每次推送到 `main`，[GitHub Actions](https://github.com/XuehaiWang/Liaochengyizhong3D/actions/workflows/pages.yml) 都会检查并发布 `web/`。国内站每分钟检查一次 GitHub Pages 的最新版本，校验通过后切换。两个入口可能短暂显示不同版本。修改 Blender 模型后，请一并提交重新导出的网页模型。维护者可查看[双站发布说明](tools/deploy/)。
+[本机题字版](modeling/README.md#西门本机题字版) 单独读取原有西门牌匾和校徽，仅供本机审阅，不随网页目录分发。
+
+每次推送到 `main`，[GitHub Actions](https://github.com/XuehaiWang/Liaochengyizhong3D/actions/workflows/pages.yml) 都会检查网页并[生成 Brotli 模型及回退文件](tools/deploy/README.md#模型压缩)，发布到 GitHub Pages。国内站每分钟检查一次 GitHub Pages 的最新版本，校验通过后切换。两个入口可能短暂显示不同版本。修改 Blender 模型后，请一并提交重新导出的网页模型。维护者可查看[双站发布说明](tools/deploy/)。
 
 [全部机位、楼层与离线使用说明](docs/tour.md)
 
@@ -77,6 +81,7 @@ node tools/preview.mjs
 | --- | --- |
 | 认领问题、补充证据、查看复查结果 | [修复清单](polish/) · [共创指南](CONTRIBUTING.md) |
 | 调整位置、建筑外观、树木和操场 | [共用总图](web/plan.js) · [室外场景](web/outdoor/) |
+| 修改西门保安亭、校名墙和两侧围墙 | [参数与生成脚本](modeling/README.md#西门) · [近景机位](docs/tour.md#西门近景) · [总装](modeling/README.md#四个工程的总装) |
 | 修改教室、门窗、楼梯或楼层 | [Blender 建模源码](modeling/) · [室内交互](web/indoor/) · [网页模型](web/assets/) |
 | 改进操作、地图或页面 | [相机与导航](web/viewer.js) · [页面](web/index.html) · [样式](web/style.css) |
 | 导出模型、预览和验证 | [工具](tools/) · [测试](tests/) · [并行分工](docs/parallel.md) |

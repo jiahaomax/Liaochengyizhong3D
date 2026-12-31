@@ -63,7 +63,8 @@ function fence(pts,h=1.8,solid=false){
   if(!solid)row(x,z,X,Z,count*5+1,(a,b)=>box(a,h/2,b,.055,h,.055,slate,0,false))
  }
 }
-fence([[-44.97,19.66],...campus.slice(-4),...campus.slice(0,-4)],1.95,true);
+// 仅在西门两侧的接缝柱之间改用 Blender 墙体。
+fence([[-44.97,19.66],...campus.slice(-4),...campus.slice(0,-5)],1.95,true);
 const street=[[-49,-70],[-58,-34],[-62,0],[-69,30],[-90,64],[-106,109],[-122,153],[-146,210]];
 chain(street,10,.08,-.033,road,false,false);
 chain(street,.19,.02,.006,paper,false,false);

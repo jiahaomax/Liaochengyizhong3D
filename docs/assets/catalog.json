@@ -11,14 +11,34 @@
       "review": "由维护者选定代码许可，并核对文字、标识和第三方贡献的范围。"
     },
     {
+      "id": "tabby-cat",
+      "kind": "generated",
+      "title": "步行角色 · 橘白猫",
+      "paths": ["modeling/cat_build.py", "web/assets/cat/cat.glb", "web/assets/cat/manifest.json"],
+      "build": "node tools/model.mjs cat",
+      "usage": "用 Blender 脚本制作形体、毛色、花纹和关节。网页根据移动距离驱动四肢和尾巴。没有引入外部模型、贴图或动作包。",
+      "status": "pending",
+      "review": "随项目自制模型一并确定源文件和导出资源的许可。"
+    },
+    {
       "id": "teaching-models",
       "kind": "generated",
       "title": "筑梦楼、追梦楼与圆梦楼 Blender 构件",
-      "paths": ["modeling/*.py", "modeling/zhumeng/*.py", "modeling/wings/*.py", "web/assets/zhumeng/*.glb", "web/assets/zhumeng/manifest.json", "web/assets/zhuimeng/*.glb", "web/assets/zhuimeng/manifest.json", "web/assets/yuanmeng/*.glb", "web/assets/yuanmeng/manifest.json"],
+      "paths": ["modeling/build.py", "modeling/wing_build.py", "modeling/geometry.py", "modeling/zhumeng/*.py", "modeling/wings/*.py", "web/assets/zhumeng/*.glb", "web/assets/zhumeng/manifest.json", "web/assets/zhuimeng/*.glb", "web/assets/zhuimeng/manifest.json", "web/assets/yuanmeng/*.glb", "web/assets/yuanmeng/manifest.json"],
       "build": "node tools/model.mjs",
       "usage": "由本项目的 Python 几何脚本生成网页模型。筑梦楼三、四层及追梦楼、圆梦楼四层的相对分区参考校方考场图。走廊方向由校友补充。尺寸、门位、通道和家具为示意。",
       "status": "pending",
       "review": "由维护者明确模型源文件与导出资源的许可和署名方式。"
+    },
+    {
+      "id": "westgate",
+      "kind": "generated",
+      "title": "西门、值班室、伸缩门与两侧外墙",
+      "paths": ["modeling/assemble.py", "modeling/westgate_build.py", "modeling/westgate/*.py", "web/assets/westgate/westgate.glb", "web/assets/westgate/manifest.json", "web/outdoor/west-letters.js"],
+      "build": "node tools/model.mjs westgate",
+      "usage": "迁入 LCYZ 老校区工程的局部参数建模与程序纹理，依校园总图重新定位。校名结合汉字结构及用户提供的西墙近照手描轮廓并生成近景浮雕和远景字面网格，通用版高校示例牌文用本机字体生成几何字。未收录照片、原校徽、高校标识和字体文件。",
+      "status": "pending",
+      "review": "对外分发前请复核建模源和字形的许可、示例牌文及具体年份。"
     },
     {
       "id": "campus-preview",
@@ -45,6 +65,22 @@
       "usage": "取自项目三维场景。脚本更新动图和相册，勘误记录用各条目注明的机位单独截图留档。均未嵌入参考照片或视频截图。",
       "status": "pending",
       "review": "随校园模型确认渲染图的再使用范围与署名方式。"
+    },
+    {
+      "id": "brotli-dec-wasm-2.3.2",
+      "kind": "dependency",
+      "title": "brotli-dec-wasm 2.3.2",
+      "paths": ["web/vendor/brotli/brotli_dec_wasm.js", "web/vendor/brotli/brotli_dec_wasm_bg.wasm", "web/vendor/brotli/LICENSE-MIT.txt"],
+      "sha256": {
+        "web/vendor/brotli/brotli_dec_wasm.js": "19cf5d13fa62df4ebdf3fcefddeefa54b41fd7cca83be2b553dd5a1e9c81b2d0",
+        "web/vendor/brotli/brotli_dec_wasm_bg.wasm": "79b29cb1790560f0a0f32b4a31d935e2782875e4a367fde23c81d986b327ec3f",
+        "web/vendor/brotli/LICENSE-MIT.txt": "e896322d037d6154296c5b3d1876a90977770704dd74799751f52f27e0483905"
+      },
+      "sources": ["https://www.npmjs.com/package/brotli-dec-wasm/v/2.3.2", "https://github.com/ustclug-dev/brotli-dec-wasm"],
+      "usage": "发布站点按需加载的本地 Brotli 解码器，保留 MIT 许可。离线单文件不依赖该库。",
+      "attribution": "Copyright (c) 2026 Yulong Ming",
+      "license": "MIT",
+      "status": "documented"
     },
     {
       "id": "three-r160",

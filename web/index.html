@@ -22,6 +22,10 @@
   </svg>
   <div><h1>聊城一中<span>老校区</span></h1><div class="en">LIAOCHENG NO.1 HIGH SCHOOL</div></div>
  </div>
+ <div id="walkTools" class="pill" role="group" aria-label="视角控制" hidden>
+  <button id="perspective" aria-pressed="false" title="切换第一、第三人称（V）"></button>
+  <button id="mouseLook" aria-pressed="false" title="切换鼠标锁定与拖动转向（F）"></button>
+ </div>
  <div class="tools">
   <button class="pill" id="mood" title="切换晴日、夕照和白模（M）" data-i="sun"><span>晴日</span></button>
   <button class="round" id="pins" title="显示或隐藏地标（L）" aria-pressed="true" data-i="pin"></button>
@@ -126,7 +130,9 @@
  <div class="scroll">
   <div class="spec"><b>双街老校区</b>　校园复原 · 07</div>
   <p><b>鸟瞰</b>　拖动旋转，滚轮或双指缩放，右键或双指平移。双击地面进入步行，点地标直达对应视角。</p>
-  <p><b>步行与飞行</b>　拖动画面转向，用 WASD、方向键或屏幕摇杆移动。按 Shift 加速，飞行时 E 上升、Q 下降。小地图可点选位置。</p>
+  <p><b>步行视角</b>　默认第一人称。按 V 或点上方的人称按钮，切换到橘白猫跟随视角，再按一次切回。</p>
+  <p><b>步行与飞行</b>　电脑首次点击画面或按 3 进入飞行时锁定鼠标，移动鼠标即可转向。按 F 或点上方鼠标按钮切换锁定和拖动。按 Esc 释放鼠标。手机用左侧摇杆移动，滑动画面转向。</p>
+  <p><b>移动</b>　WASD 或方向键移动，Shift 加速。飞行时 E 上升、Q 下降，也可以用手机右侧的升降按钮。小地图可点选位置。</p>
   <p><b>导览</b>　自动从西门走到操场。可暂停、拖动进度条，或随时切换到步行。按 H 回到全景，L 切换地标，P 保存照片。</p>
   <p><b>进教学楼</b>　从栋梁大道进入追梦楼西北角、圆梦楼东北角，或沿筑梦楼东门台阶向西直走。地点导航也能直达室内。点 1F 至 4F 换层，筑梦楼还可走楼梯。打开本层平面，点教室或走廊换位置。陈设示意可随时关闭。</p>
   <p><b>视频机位</b>　在左下角地点导航里选择视频机位。时间是原片的近似位置。停车棚机位按冬季截图默认显示树枝。用右上角树形按钮或 T 键切换树冠。地面取景移动后恢复正常视角，航拍取景可拖动、缩放和双击落地。</p>
@@ -167,6 +173,7 @@
 <script src="outdoor/architecture.js"></script>
 <script src="outdoor/corner-entries.js"></script>
 <script src="indoor/south-corridors.js"></script>
+<script src="outdoor/west-letters.js"></script>
 <script src="outdoor/buildings.js"></script>
 <script src="outdoor/sports.js"></script>
 <script src="outdoor/parking.js"></script>
@@ -176,8 +183,11 @@
 <script src="indoor/wing-map.js"></script>
 <script src="indoor/wing-signs.js"></script>
 <script src="indoor/model.js"></script>
+<script src="outdoor/west-gate.js"></script>
 <script src="indoor/walk.js"></script>
 <script src="indoor/tour.js"></script>
+<script src="cat.js"></script>
+<script src="walk-view.js"></script>
 <script src="viewer.js"></script>
 </body>
 </html>

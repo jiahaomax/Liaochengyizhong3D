@@ -2,18 +2,23 @@ name: 发布校园漫游到 GitHub Pages 和国内站
 
 on:
   push:
-    branches: [main]
+    branches: ['**']
   workflow_dispatch:
 
 permissions: {}
 
 concurrency:
-  group: github-pages
+  group: github-pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   check:
-    if: github.ref == 'refs/heads/main'
+    # 新 fork 未登记工作流时，可显式指定首次发布的分支。原仓库只从 main 发布。
+    if: >-
+      github.ref == 'refs/heads/main' ||
+      (github.event.repository.fork && github.ref_type == 'branch' &&
+        (github.event_name == 'workflow_dispatch' ||
+          (!github.event.deleted && github.ref_name == vars.PAGES_PREVIEW_BRANCH)))
     runs-on: ubuntu-latest
     timeout-minutes: 8
     outputs:

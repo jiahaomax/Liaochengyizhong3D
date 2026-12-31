@@ -291,96 +291,94 @@ function glassLink(){
   }
  }
 }
-// 入口朝向运河，北侧门亭与南侧校名墙分开
+// 西门精模和后备简模共用同一处路口。碰撞在页面初始化时就生效，换模不改变脚下位置。
 {
-// 2022 年相册与 A 00:27 可见青灰砖、独立深窗与檐下红柱。背面及分格间距为估计。
-const brick=0x798495,frame=0x354542,lacquer=0xa2332f;
-box(-44.2,1.82,-9.37,6.9,3.64,7.8,brick);forbid(-44.2,-9.37,6.9,7.8,true);
-box(-44.2,.141,-9.37,7.03,.34,7.93,0x646d76);
-for(let [dir,depth,n,pitch] of [[westFace,3.45,4,1.824],[east,3.45,4,1.824],[0,3.9,3,2.08],[pi,3.9,3,2.08]]){
- const b=local(-44.2,-9.37,dir),w=pitch-.43;
- for(let j=0;j<n;j++){
-  const u=(j-(n-1)/2)*pitch;
-  b(u,1.918,depth+.026,w+.134,1.944,.086,frame);
-  b(u,1.918,depth+.074,w,1.819,.028,0x475e68);
-  b(u,2.42,depth+.098,w+.025,.047,.041,frame,false);
-  b(u,1.713,depth+.098,.042,1.435,.041,frame,false);
-  b(u,.928,depth+.076,w+.23,.076,.218,stone)
+ const {booth,wall,returns}=westGatePlan;
+ const first=scene.children.length;
+ showProxy='westgate';
+ for(const [a,b,c,d] of [booth,wall]){
+  const x=(a+b)/2,z=(c+d)/2;
+  box(x,1.36,z,b-a,2.75,d-c,0x8996a1);
+  forbid(x,z,b-a,d-c,true)
  }
-}
-box(-44.2,3.36,-9,8.5,.34,10.1,white);
-box(-44.2,3.198,-9,7.82,.113,9.74,0xe3ddd1);
-hip(-44.2,-9,3.49,9.43,11.1,1.35,6.1,6.7,0x456866,.55);
-// 上亭圆座埋进下层屋面。梁枋只取照片中的青、蓝、浅金色带，不推断彩绘图案。
-const upper=4.08,r=4.25;
-pavilion(-44.2,-9.36,upper,r);
-for(let k=0;k<8;k++){
- const corner=(i,f)=>at(-44.2,-9.36,(i+.5)*pi/4,0,f*r);
- const [x,z]=corner(k,.67),next=corner(k+1,.67),[X,Z]=corner(k,.87);
- strip(x,z,...next,.292,.336,upper+3.215,0x263d55);
- for(let h of [3.105,3.327])strip(x,z,...next,.311,.036,upper+h,0xbba16a);
- cyl(x,upper+3.244,z,.243,.254,0x29605b);
- beam([x,upper+3.24,z],[X,upper+3.932,Z],.077,0x29605b)
-}
-for(let x of [-47.2,-41.2]){
- cyl(x,1.656,-4.36,.186,3.072,lacquer);
- cyl(x,.084,-4.36,.243,.163,stone);
- cyl(x,3.11,-4.36,.237,.109,0x8e352e);
- forbid(x,-4.36,.48,.48)
-}
-box(-44.3,2.06,12.25,1.6,4.1,15.16,brick);forbid(-44.3,12.25,1.6,15.16,true);
-box(-44.3,3.96,12.25,2.56,.28,15.86,paper);
-hip(-44.3,12.25,4.11,2.87,16.71,1.06,.3,14.3,0x364b52,.41);
-// 瓦头沿用 hip 长边的分段和起翘曲线。正面补白色檐板的竖缝。
-const across=new T.Quaternion().setFromAxisAngle(v(0,0,1),pi/2);
-const tiles=Math.round(16.71/.224);
-for(let i=1;i<tiles;i++){
- const u=i*2/tiles-1,z=12.25+u*16.71/2,h=4.11+.41*Math.abs(u)**5;
- batch('rod',-45.726,h,z,.079,.177,.079,0x2e5552,0,true,across);
- if(Math.abs(z-12.25)<7.93)box(-45.585,3.972,z,.023,.254,.013,mute,0,false)
-}
-box(-44.3,5.266,12.25,.224,.094,14.51,0x345653);
-// A 00:27，保留青灰砖与金色字的明度差，题字用本机楷体替代。
-for(let shadow of [true,false])plaque('山东省聊城第一中学',shadow?-45.14:-45.17,shadow?2.118:2.174,12.39,11.43,1.42,westFace,shadow?'#5e4025':'#ffc952','','"Kaiti SC","STKaiti","KaiTi",serif',!shadow);
-// 横向两色绿篱，前排留三丛圆剪灌木。保留低矮路缘。
-box(-46.32,.08,12.34,2.35,.226,14.68,0x878784);forbid(-46.32,12.34,2.35,14.68);
-box(-46.32,.202,12.34,2.13,.059,14.42,0x615743);
-for(let j=0;j<24;j++){
- const z=5.52+j*.59;
- batch('leaf1',-45.94,.77,z,.54,.535,.59,0x623737,j);
- batch('leaf2',-46.81,.542,z,.414,.319,.52,0x6e8433,j)
-}
-for(let z of [5.88,12.19,18.84]){
- batch('leaf3',-46.52,.81,z,.727,.65,.76,0x633a38);
- batch('leaf0',-46.57,.948,z,.571,.496,.587,0x724240,1.24)
-}
-// 伸缩门按收起状态放在两侧，主通道保持可走。
-for(let s of [-1,1]){
- for(let i=0;i<8;i++){
-  const z=(3.38+i*.18)*s;
-  for(let side of [-1,1]){
-   const x=-46.65+side*.24;
-   box(x,.756,z,.049,1.225,.045,0x66574b);
-   if(i<7)for(let h of [.46,1.004])for(let k of [-1,1]){
-    beam([x,h+k*.272,z],[x,h-k*.272,z+.18*s],.016,0xb09b7c)
-   }
-   if(i%3===1)batch('cyl',x,.125,z,.083,.071,.083,0x343633,0,true,across)
+ // 两侧外墙接原校界。南段有一小段折返，北段埋入值班室背墙。
+ for(const [x,lo,hi] of returns){
+  box(x,.99,(lo+hi)/2,.39,2,hi-lo,plaster);
+  box(x,2,(lo+hi)/2,.49,.11,hi-lo,stone);
+  addBarrier(x,lo,x,hi,.61)
+ }
+ box(-45.45,.98,wall[3],1.08,2.04,.38,plaster);
+ addBarrier(wall[1],wall[3],returns[1][0],wall[3]);
+ hip(-44.71,-9.1,2.85,6.43,10.19,.89,4.96,7.58,0x456866,.14);
+ pavilion(-44.71,-9.25,3.42,3.17);
+ hip(-46.26,9.39,2.85,3.17,11.63,1.03,.26,9.65,0x365d58,.13);
+ for(const z of [-6.38,-8.07,-11.03])box(-47.19,1.69,z,.08,1.53,1.02,0x425859);
+ // 西墙题字与精模取自同一组手描轮廓，加载期间与远景只绘制字面。
+ const positions=[],indices=[];
+ for(const [yz,triangles] of westGateLetters){
+  const offset=positions.length/3;
+  for(let i=0;i<yz.length;i+=2)positions.push(wall[0]-.056,yz[i]/1000,yz[i+1]/1000);
+  for(const i of triangles)indices.push(offset+i)
+ }
+ const letters=new T.BufferGeometry();
+ letters.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+ letters.setIndex(indices);
+ const name=new T.Mesh(letters,new T.MeshBasicMaterial({color:0xffbe48}));
+ name.name='westgate.letters';
+ scene.add(name);
+ for(const x of booth.slice(0,2)){
+  cyl(x,1.38,-4.364,.148,2.73,0xa2332f);
+  forbid(x,-4.364,.32,.32)
+ }
+ for(const [lo,hi] of [[-5.81,-3.005],[3.02,4.46]]){
+  const n=Math.ceil((hi-lo)/.16);
+  for(let i=0;i<=n;i++)box(-46.8,.69,lo+i*(hi-lo)/n,.29,1.27,.049,slate);
+  forbid(-46.8,(lo+hi)/2,.412,hi-lo)
+ }
+ // hip、pavilion 和牌面有独立网格，其余实例由 finishGeometry 登记。
+ proxyMeshes.westgate.push(...scene.children.slice(first));
+ showProxy=false;
+
+ // 校门台地与横向车道齐平。植床避开门柱，牌墙前留下近看的空间。
+ pad(-50.17,-9.71,6.26,10.03,stone,.039);
+ pad(-50.02,10.28,6.22,11.13,stone,.039);
+ for(let s of [-1,1]){
+  for(let i=0;i<4;i++){
+   const X=-41.15+.62*i;
+   cyl(X,.48,s*4.24,.099,.882,slate);
+   cyl(X,.78,s*4.24,.101,.055,trim)
   }
-  box(-46.65,1.37,z,.56,.07,.061,0xb69a6c)
+  forbid(-40.22,4.24*s,2.06,.217)
  }
- box(-46.65,.784,s*3.24,.68,1.477,.24,0x4d4c49);
- box(-46.65,.713,s*3.115,.536,.938,.024,0xd9d6cd);
- box(-46.65,1.487,s*3.24,.702,.08,.263,0xa18964);
- forbid(-46.65,4.01*s,.702,1.803);
- for(let i=0;i<4;i++){
-  const X=-41+.58*i;
-  cyl(X,.48,s*4.24,.099,.882,slate);
-  cyl(X,.78,s*4.24,.101,.055,trim)
+ // 低花台的深浅两行红叶、黄杨。圆剪灌木尽量不遮字。
+ box(-48.27,.08,9.95,2.32,.226,8.68,0x878784);
+ forbid(-48.27,9.95,2.32,8.68);
+ box(-48.27,.202,9.95,2.1,.059,8.46,0x615743);
+ for(let j=0;j<15;j++){
+  const z=6.02+j*.56;
+  batch('leaf1',-47.65,.57,z,.48,.343,.53,0x6b4633,j);
+  batch('leaf2',-48.67,.47,z,.445,.299,.52,0x6e8433,j)
  }
- forbid(-40.13,s*4.24,1.946,.217)
-}
-bed(-48.64,-10.02,1.68,8.44,true);
-tree(-47,22,9.5,3.6);tree(-42,-19,8,3.44);
+ for(const z of [6.21,10.05,13.71]){
+  batch('leaf3',-48.37,.53,z,.707,.36,.72,0x514a2a);
+  batch('leaf0',-48.47,.531,z,.561,.305,.557,0x626036,1.24)
+ }
+ // 西窗前留空，绣球压低到最下一行牌匾以下，不让树冠成为实体绿色方块。
+ const bedX=-48.18;
+ pad(bedX,-11.23,1.685,4.46,stone,.139);
+ pad(bedX,-11.23,1.49,4.28,0x655b47,.163);
+ forbid(bedX,-11.23,1.6,4.4);
+ row(bedX,-13.03,bedX,-9.43,7,(x,z,i)=>{
+  const h=rnd(.196,.268),a=rnd(0,pi);
+  batch('leaf'+i%4,x+.275,.377,z,.43,h,.411,0x54743d,a);
+  batch('leaf'+(i+2)%4,x-.286,.34,z,.414,h*.86,.398,0x869b46,a+1.6)
+ });
+ for(const x of booth.slice(0,2))ao(x,-4.364,.95,.94,.049);
+ for(const [x,z,w,d] of [[-46.8,-4.36,.96,5.1],[-46.8,3.74,1.02,2.65],
+   [-44.67,-5.88,7.24,1.66],[-47.13,-9.65,1.64,9.73],[-47,9.48,1.58,13.18]]){
+  ao(x,z,w,d,.049)
+ }
+ tree(-47,22,9.5,3.6);tree(-42,-19,8,3.44)
 }
 
 // 北院与东翼配楼同为蓝色长屋面。两坡、封檐板和山墙由同一条屋脊推算。

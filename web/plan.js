@@ -25,6 +25,12 @@ const sitePlan={
  eNorth:  [197,226,107.8,142,3,0,'nswe'],
  eSouth:  [197,226,146,169,2,0,'nswe']
 };
+// 无需等待模型下载就可步行。与西门 Blender 清单逐项比对，范围为西、东、北、南。
+const westGatePlan={
+ booth:[-47.15,-42.2708,-13.1188,-5.8456],
+ wall:[-47.0018,-45.5198,4.455,14.316],
+ returns:[[-46,-21,-13.1188],[-44.97,14.316,19.66]]
+};
 function dimension(id){
  const [a,b,c,d]=sitePlan[id];return [(a+b)/2,(c+d)/2,b-a,d-c]
 }
